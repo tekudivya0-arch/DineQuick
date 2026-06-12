@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DineQuick - Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background:#fafafa; font-family:system-ui, sans-serif; padding: 30px; }
+        .admin-banner { background: #212121; color: white; padding: 15px; border-radius: 8px; }
+        .badge-table { background-color: #E8F5E9; color: #2E7D32; font-weight: bold; border-radius: 4px; padding: 6px 10px; margin-right: 6px; display: inline-block; }
+        .badge-ordering { background-color: #FFE0B2; color: #E65100; }
+    </style>
+</head>
+<body class="container">
+
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <a href="/dashboard" class="btn btn-outline-dark btn-sm fw-bold">← Back to Master Dashboard Panel</a>
+        <h4 class="fw-bold m-0 text-dark">DineQuick Central Administration</h4>
+    </div>
+    
+    <div class="p-4 bg-white border rounded shadow-sm">
+        <div class="admin-banner d-flex justify-content-between align-items-center mb-4">
+            <h5 class="mb-0 fw-bold">Admin Panel (Menu & Pricing Control)</h5>
+            <div>
+                <span class="badge bg-light text-dark">Items</span>
+                <span class="badge bg-secondary ms-1">Tax</span>
+                <span class="badge bg-secondary ms-1">Tables</span>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-7 border-end">
+                <h6 class="fw-bold mb-3 text-secondary">Active Menu Registry</h6>
+                <table class="table align-middle table-hover small">
+                    <thead class="table-light">
+                        <tr><th>Item Name</th><th>Price</th><th>Category</th><th class="text-danger">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for i in menu %}
+                        <tr>
+                            <td><strong>{{ i.name }}</strong></td>
+                            <td class="text-danger fw-bold">₹{{ i.price }}</td>
+                            <td><span class="badge bg-light text-dark">{{ i.category }}</span></td>
+                            <td><a href="#" class="text-danger text-decoration-none fw-bold small">Edit</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="col-md-5 ps-4">
+                <h6 class="fw-bold mb-3 text-secondary">Global Tax Configurations</h6>
+                <div class="list-group mb-4 small shadow-sm">
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>CGST Rate</span>
+                        <div><strong class="text-dark me-3">2.5%</strong><a href="#" class="text-danger text-decoration-none small">Edit</a></div>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>SGST Rate</span>
+                        <div><strong class="text-dark me-3">2.5%</strong><a href="#" class="text-danger text-decoration-none small">Edit</a></div>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Service Charge</span>
+                        <div><strong class="text-dark me-3">0%</strong><a href="#" class="text-danger text-decoration-none small">Edit</a></div>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold mb-2 text-secondary">Active Table Session Monitors</h6>
+                <div class="py-2">
+                    {% for table_id, status in tables.items() %}
+                        <span class="badge-table {% if status == 'Ordering' %}badge-ordering{% endif %}">
+                            {{ table_id }} {% if status == 'Ordering' %}🔍{% else %}✓{% endif %}
+                        </span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

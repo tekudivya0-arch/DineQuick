@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DineQuick - Cart & Bill</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --dq-orange: #D84315; }
+        .orange-banner { background: var(--dq-orange); color: white; padding: 15px; border-radius: 8px 8px 0 0; }
+        .step-circle { width: 32px; height: 32px; border-radius: 50%; background: #eee; display: flex; align-items: center; justify-content: center; margin: 0 auto 5px; font-size: 0.85rem;}
+        .step-circle.active { background: var(--dq-orange); color: white; }
+        .line-progress { height: 3px; background: #D84315; width: 50px; margin-top: 15px; }
+        .btn-order { background: var(--dq-orange); color: white; width: 100%; border: none; padding: 12px; font-weight: bold; border-radius: 8px; }
+    </style>
+</head>
+<body class="p-3 bg-light">
+    <div class="card shadow-sm mx-auto" style="max-width: 420px; border:none; border-radius:12px; overflow:hidden;">
+        <div class="orange-banner"><h5 class="mb-0 fw-bold">Your order</h5><small class="opacity-75">Table {{ table }}</small></div>
+        
+        <div class="p-3">
+            <div class="d-flex justify-content-between mb-3">
+                <div><h6 class="mb-0 fw-bold">Wings (6 pc)</h6><small class="text-muted">Buffalo</small></div>
+                <span class="fw-bold text-danger">₹349</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+                <div><h6 class="mb-0 fw-bold">Dal Makhani</h6><small class="text-muted">With naan</small></div>
+                <span class="fw-bold text-danger">₹429</span>
+            </div>
+
+            <div class="d-flex justify-content-center align-items-center my-4 py-2 bg-light rounded">
+                <div class="text-center"><div class="step-circle active">✓</div><small class="text-muted" style="font-size:0.7rem;">Placed</small></div>
+                <div class="line-progress"></div>
+                <div class="text-center"><div class="step-circle active">🔥</div><small class="text-muted" style="font-size:0.7rem;">Cooking</small></div>
+                <div class="line-progress" style="background:#eee;"></div>
+                <div class="text-center"><div class="step-circle">—</div><small class="text-muted" style="font-size:0.7rem;">Served</small></div>
+            </div>
+
+            <div class="border-top pt-2 text-secondary small">
+                <div class="d-flex justify-content-between mb-1"><span>Subtotal</span><span>₹976</span></div>
+                <div class="d-flex justify-content-between mb-1"><span>CGST 2.5%</span><span>₹24</span></div>
+                <div class="d-flex justify-content-between mb-2"><span>SGST 2.5%</span><span>₹24</span></div>
+                <div class="d-flex justify-content-between text-dark fw-bold fs-5 mb-3"><span>Total</span><span>₹1,024</span></div>
+            </div>
+            <button class="btn btn-order" onclick="alert('Order submitted to kitchen monitor pipeline!')">Place order</button>
+        </div>
+    </div>
+    <script>
+        
+    // 1. DATA: 20 Items defined in one place
+    const menuData = [
+        { id: 1, name: "Veg Spring Rolls", price: 180, cat: "starters", type: "veg", desc: "Crispy veggie rolls." },
+        { id: 2, name: "Paneer Tikka", price: 220, cat: "starters", type: "veg", desc: "Grilled cottage cheese." },
+        { id: 3, name: "Chicken 65", price: 250, cat: "starters", type: "non-veg", desc: "Spicy fried chicken." },
+        { id: 4, name: "Veg Manchurian", price: 190, cat: "starters", type: "veg", desc: "Tangy veggie balls." },
+        { id: 5, name: "Fish Fry", price: 300, cat: "starters", type: "non-veg", desc: "Crispy fried fillet." },
+        { id: 6, name: "Corn Cheese Balls", price: 210, cat: "starters", type: "veg", desc: "Cheesy corn delight." },
+        { id: 7, name: "Chicken Wings", price: 280, cat: "starters", type: "non-veg", desc: "BBQ glazed wings." },
+        { id: 8, name: "Butter Chicken", price: 350, cat: "mains", type: "non-veg", desc: "Rich tomato gravy." },
+        { id: 9, name: "Paneer Butter Masala", price: 320, cat: "mains", type: "veg", desc: "Rich butter gravy." },
+        { id: 10, name: "Dal Makhani", price: 250, cat: "mains", type: "veg", desc: "Slow-cooked lentils." },
+        { id: 11, name: "Mutton Rogan Josh", price: 450, cat: "mains", type: "non-veg", desc: "Kashmiri lamb curry." },
+        { id: 12, name: "Veg Biryani", price: 280, cat: "mains", type: "veg", desc: "Aromatic rice." },
+        { id: 13, name: "Chicken Biryani", price: 380, cat: "mains", type: "non-veg", desc: "Spiced chicken rice." },
+        { id: 14, name: "Aloo Gobi", price: 220, cat: "mains", type: "veg", desc: "Potato & cauliflower." },
+        { id: 15, name: "Fresh Lime Soda", price: 90, cat: "beverages", type: "veg", desc: "Refreshing lime." },
+        { id: 16, name: "Mango Lassi", price: 120, cat: "beverages", type: "veg", desc: "Sweet yogurt." },
+        { id: 17, name: "Cold Coffee", price: 150, cat: "beverages", type: "veg", desc: "Creamy coffee." },
+        { id: 18, name: "Masala Chai", price: 60, cat: "beverages", type: "veg", desc: "Spiced tea." },
+        { id: 19, name: "Mint Mojito", price: 180, cat: "beverages", type: "veg", desc: "Cooling mint drink." },
+        { id: 20, name: "Butter Milk", price: 80, cat: "beverages", type: "veg", desc: "Refreshing curd." }
+    ];
+
+    // 2. RENDER: Automatically build the list
+    function renderMenu() {
+        menuData.forEach(item => {
+            const container = document.getElementById(`${item.cat}-list`);
+            const badge = item.type === 'veg' ? 'dot-veg' : 'dot-nonveg';
+            container.innerHTML += `
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="food-badge ${badge}"></span><strong>${item.name}</strong>
+                        <small class="d-block text-muted" style="font-size:0.7rem">${item.desc}</small>
+                    </div>
+                    <button class="btn btn-dq-add btn-sm" onclick="alert('Added ${item.name}')">₹${item.price}</button>
+                </div>
+            `;
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", renderMenu);
+
+    </script>
+</body>
+</html>

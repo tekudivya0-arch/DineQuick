@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DineQuick - Live Interactive Dashboard Workspace</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #fafafa; font-family: system-ui, -apple-system, sans-serif; padding: 20px; }
+        .nav-pill-custom { background: #eee; border-radius: 8px; padding: 4px; display: inline-flex; }
+        .nav-pill-custom .nav-link { border-radius: 6px; font-weight: bold; color: #555; padding: 6px 20px; }
+        .nav-pill-custom .nav-link.active { background: #212121; color: white; }
+        
+        .panel-title { font-size: 0.85rem; letter-spacing: 1.5px; font-weight: 700; color: #555; text-transform: uppercase; margin-bottom: 15px; text-align: center; }
+        .dq-orange-card { background: #D84315; color: white; border-radius: 12px; padding: 15px; border: none; }
+        .btn-dq-add { background-color: #D84315; color: white; border: none; font-size: 0.8rem; font-weight: bold; padding: 5px 14px; border-radius: 6px; transition: 0.2s; }
+        .btn-dq-add:hover { background-color: #BF360C; }
+        .qty-btn { background: #D84315; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; font-weight: bold; line-height: 1; text-align: center; font-size: 0.85rem; }
+        
+        .food-badge { display: inline-block; width: 14px; height: 14px; border: 2px solid; padding: 2px; margin-right: 6px; vertical-align: middle; }
+        .dot-veg { border-color: #2E7D32; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3" fill="%232E7D32"/></svg>') no-repeat center; }
+        .dot-nonveg { border-color: #C62828; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3" fill="%23C62828"/></svg>') no-repeat center; }
+
+        .kitchen-dark-card { background-color: #1A192E; color: white; border-radius: 12px; padding: 20px; min-height: 520px; }
+        .badge-status { font-weight: bold; padding: 4px 8px; font-size: 0.7rem; border-radius: 4px; }
+        .status-New { background: #FFF3E0; color: #E65100; }
+        .status-Cooking { background: #FBE9E7; color: #D84315; }
+        .status-Served { background: #E8F5E9; color: #2E7D32; }
+        .btn-kitchen-action { background: #D84315; color: white; border: none; padding: 6px 14px; font-size: 0.8rem; font-weight: bold; border-radius: 6px; text-decoration: none; display: inline-block; }
+        
+        .step-node { width: 30px; height: 30px; border-radius: 50%; background: #eee; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #666; }
+        .step-node.active { background: #D84315; color: white; }
+        
+        .admin-banner { background: #212121; color: white; padding: 15px; border-radius: 8px; }
+        .badge-table { background-color: #E8F5E9; color: #2E7D32; font-weight: bold; border-radius: 4px; padding: 6px 10px; margin-right: 6px; display: inline-block; }
+        .badge-ordering { background-color: #FFE0B2; color: #E65100; }
+    </style>
+    <style>
+        /* Modern Dark Theme Styling */
+        body { background-color: #121212; color: #e0e0e0; font-family: 'Segoe UI', sans-serif; padding: 20px; }
+        .card { background-color: #1e1e1e; border: 1px solid #333; border-radius: 15px; color: #fff; }
+        
+        .food-badge { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+        .dot-veg { background-color: #4caf50; }
+        .dot-nonveg { background-color: #f44336; }
+        
+        .btn-dq-add { background-color: #ff9800; color: #000; font-weight: bold; border: none; }
+        .btn-dq-add:hover { background-color: #e68900; }
+        
+        h5, h6 { color: #ff9800; }
+        .text-muted { color: #aaa !important; }
+    </style>
+</head>
+<body>
+
+    <div class="container-fluid mb-4">
+        <div id="alertContainer"></div>
+
+        <div class="d-flex justify-content-between align-items-center p-3 bg-white border rounded shadow-sm">
+            <span class="fw-bold text-dark fs-5">🚀 DineQuick Ecosystem Console</span>
+            <div class="nav nav-pills nav-pill-custom" id="dashboardTabs" role="tablist">
+                <button class="nav-link active" id="live-tab" data-bs-toggle="tab" data-bs-target="#live-panel" type="button" role="tab">📱 Live Split Display View</button>
+                <button class="nav-link" id="admin-tab" data-bs-toggle="tab" data-bs-target="#admin-panel" type="button" role="tab">📊 Admin Control Panel</button>
+            </div>
+            <a href="/login" class="text-muted small text-decoration-none fw-bold">Logout</a>
+        </div>
+    </div>
+
+    <div class="tab-content" id="dashboardTabsContent">
+        
+        <div class="tab-pane fade show active" id="live-panel" role="tabpanel" aria-labelledby="live-tab">
+            <div class="container-fluid">
+                <div class="row g-4">
+                    
+                    <div class="col-lg-4 col-md-6">
+                        <div class="panel-title">Customer — Menu</div>
+                        <div class="card p-3 border bg-white shadow-sm" style="border-radius: 14px; min-height: 570px; display: flex; flex-direction: column;">
+                            <div class="dq-orange-card d-flex justify-content-between align-items-center mb-3">
+                                <div><h5 class="fw-bold mb-0">DineQuick</h5><small class="opacity-75">Table 4 · Active Menu Card</small></div>
+                                <span class="badge bg-white text-dark" id="headerCartCountBadge">🛒 0</span>
+                            </div>
+                            
+                            <h6 class="fw-bold text-muted small tracking-wide mb-3 border-bottom pb-1">STARTERS</h6>
+                            <div id="startersContainer">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <strong class="text-dark d-block"><span class="food-badge dot-veg" id="badge-1"></span><span id="name-1">Veg Spring Rolls</span></strong>
+                                        <small class="text-muted d-block" style="font-size:0.75rem;">Crispy deep fried wrappers filled with minced vegetables.</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="text-danger fw-bold d-block">₹<span id="price-1">180</span></span>
+                                        <div id="btn-container-1">
+                                            <button class="btn btn-dq-add btn-sm mt-1" onclick="addItemToEngine('1', 'veg')">+ Add</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h6 class="fw-bold text-muted small tracking-wide mb-3 mt-2 border-bottom pb-1">MAIN COURSE</h6>
+                            <div id="mainsContainer">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <strong class="text-dark d-block"><span class="food-badge dot-nonveg" id="badge-2"></span><span id="name-2">Butter Chicken</span></strong>
+                                        <small class="text-muted d-block" style="font-size:0.75rem;">Tandoori chicken cleared in a smooth, spiced tomato sauce.</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="text-danger fw-bold d-block">₹<span id="price-2">350</span></span>
+                                        <div id="btn-container-2">
+                                            <button class="btn btn-dq-add btn-sm mt-1" onclick="addItemToEngine('2', 'non-veg')">+ Add</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h6 class="fw-bold text-muted small tracking-wide mb-3 mt-2 border-bottom pb-1">BEVERAGES</h6>
+                            <div id="beveragesContainer">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <strong class="text-dark d-block"><span class="food-badge dot-veg" id="badge-3"></span><span id="name-3">Fresh Lime Soda</span></strong>
+                                        <small class="text-muted d-block" style="font-size:0.75rem;">Refreshing bubbly lime juice mixed with salt or sugar.</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="text-danger fw-bold d-block">₹<span id="price-3">90</span></span>
+                                        <div id="btn-container-3">
+                                            <button class="btn btn-dq-add btn-sm mt-1" onclick="addItemToEngine('3', 'veg')">+ Add</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-6">
+                        <div class="panel-title">Customer — Cart & Bill</div>
+                        <div class="card p-3 border bg-white shadow-sm" style="border-radius: 14px; min-height: 570px; display: flex; flex-direction: column;">
+                            <div class="dq-orange-card mb-3">
+                                <h5 class="fw-bold mb-0">Your order</h5><small class="opacity-75">Table 4</small>
+                            </div>
+                            
+                            <div id="dynamicCartItemsHolder" class="mb-3">
+                                <div class="text-center text-muted py-5 small">Your cart is empty. Add items from the menu card to generate your live statement!</div>
+                            </div>
+
+                            <div class="d-flex justify-content-center align-items-center gap-3 my-3 py-2 bg-light rounded text-center small">
+                                <div><div class="step-node" id="node-placed">—</div><div class="text-muted mt-1" style="font-size: 0.7rem;">Placed</div></div>
+                                <div style="width:40px; height:2px; background:#eee;" id="line-1"></div>
+                                <div><div class="step-node" id="node-cooking">🔥</div><div class="text-muted mt-1" style="font-size: 0.7rem;">Cooking</div></div>
+                                <div style="width:40px; height:2px; background:#eee;" id="line-2"></div>
+                                <div><div class="step-node" id="node-served">—</div><div class="text-muted mt-1" style="font-size: 0.7rem;">Served</div></div>
+                            </div>
+
+                            <div class="border-top pt-2 small text-muted mt-auto">
+                                <div class="d-flex justify-content-between mb-1"><span>Subtotal</span><span>₹<span id="subtotalVal">0</span></span></div>
+                                <div class="d-flex justify-content-between mb-1"><span>CGST 2.5%</span><span>₹<span id="cgstVal">0</span></span></div>
+                                <div class="d-flex justify-content-between mb-1"><span>SGST 2.5%</span><span>₹<span id="sgstVal">0</span></span></div>
+                                <div class="d-flex justify-content-between text-dark fw-bold fs-5 border-top pt-2"><span>Total Bill</span><span>₹<span id="totalBillVal">0</span></span></div>
+                            </div>
+                            
+                            <button class="btn w-100 py-2 fw-bold text-white mt-3" id="submitOrderBtn" style="background-color: #D84315; border-radius: 8px;" onclick="dispatchCartToBackend()" disabled>Place order & Kitchen Send</button>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-12">
+                        <div class="panel-title">Kitchen Monitor</div>
+                        <div class="kitchen-dark-card shadow-sm">
+                            <div class="d-flex justify-content-between align-items-center border-bottom border-secondary border-opacity-25 pb-2 mb-3">
+                                <div><h5 class="fw-bold mb-0">Kitchen Display</h5><small class="opacity-50">Active Orders Pipeline</small></div>
+                                <span class="badge bg-danger">Live</span>
+                            </div>
+
+                            <div id="kitchenOrdersContainer">
+                                </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="admin-panel" role="tabpanel" aria-labelledby="admin-tab">
+            <div class="container-fluid">
+                <div class="p-4 bg-white border rounded shadow-sm">
+                    <div class="admin-banner d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0 fw-bold">Admin Panel Dashboard Controls</h5>
+                    </div>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-5 border-end pe-4">
+                            <div class="card p-3 shadow-sm bg-light border-0">
+                                <h6 class="fw-bold mb-3 text-dark text-uppercase tracking-wider">➕ Add Fresh Item to Menu Card</h6>
+                                <form id="adminAddItemForm" onsubmit="event.preventDefault(); alert('Item added simulated!');">
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-bold">Food Item Name</label>
+                                        <input type="text" class="form-control form-control-sm" name="name" placeholder="e.g., Veg Spring Rolls" required>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-bold">Category Group</label>
+                                        <select class="form-select form-select-sm" name="category" required>
+                                            <option value="Starters">Starters</option>
+                                            <option value="Mains">Main Course</option>
+                                            <option value="Beverages">Beverages</option>
+                                        </select>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col">
+                                            <label class="form-label small fw-bold">Price (₹)</label>
+                                            <input type="number" class="form-control form-control-sm" name="price" placeholder="250" required>
+                                        </div>
+                                        <div class="col">
+                                            <label class="form-label small fw-bold">Food Type Indicator</label>
+                                            <select class="form-select form-select-sm" name="type" required>
+                                                <option value="veg">Veg (Green)</option>
+                                                <option value="non-veg">Non-Veg (Red)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Short Item Description</label>
+                                        <textarea class="form-control form-control-sm" name="description" rows="2" placeholder="Describe the flavors briefly..."></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-sm text-white w-100 fw-bold" style="background: #D84315;">Save & Add to Menu</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="col-md-7 ps-4">
+                            <h6 class="fw-bold mb-3 text-secondary text-uppercase tracking-wider">Active Menu Registry</h6>
+                            <div style="max-height: 400px; overflow-y: auto;">
+                                <table class="table align-middle table-hover small">
+                                    <thead class="table-light sticky-top">
+                                        <tr><th>Item Name</th><th>Price</th><th>Category</th></tr>
+                                    </thead>
+                                    <tbody id="adminMenuRegistryTable">
+                                        <tr>
+                                            <td><span class="food-badge dot-veg"></span><strong>Veg Spring Rolls</strong></td>
+                                            <td class="text-danger fw-bold">₹180</td>
+                                            <td><span class="badge bg-light text-dark">Starters</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="food-badge dot-nonveg"></span><strong>Butter Chicken</strong></td>
+                                            <td class="text-danger fw-bold">₹350</td>
+                                            <td><span class="badge bg-light text-dark">Mains</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="food-badge dot-veg"></span><strong>Fresh Lime Soda</strong></td>
+                                            <td class="text-danger fw-bold">₹90</td>
+                                            <td><span class="badge bg-light text-dark">Beverages</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let cartState = {};
+        const activeMenuIds = ["1", "2", "3"];
+
+        function addItemToEngine(id, typeBadge) {
+            const name = document.getElementById(`name-${id}`).innerText;
+            const price = parseInt(document.getElementById(`price-${id}`).innerText);
+            
+            if (!cartState[id]) {
+                cartState[id] = { name: name, price: price, qty: 1, type: typeBadge };
+            }
+            synchronizeCartUI();
+        }
+
+        function adjustQty(id, delta) {
+            if (cartState[id]) {
+                cartState[id].qty += delta;
+                if (cartState[id].qty <= 0) {
+                    delete cartState[id];
+                }
+            }
+            synchronizeCartUI();
+        }
+
+        function synchronizeCartUI() {
+            const container = document.getElementById("dynamicCartItemsHolder");
+            const placeOrderBtn = document.getElementById("submitOrderBtn");
+            let subtotal = 0;
+            let countTotal = 0;
+            
+            container.innerHTML = "";
+
+            Object.keys(cartState).forEach(id => {
+                const target = cartState[id];
+                const aggregatePrice = target.price * target.qty;
+                subtotal += aggregatePrice;
+                countTotal += target.qty;
+
+                const indicatorClass = target.type === 'veg' ? 'dot-veg' : 'dot-nonveg';
+
+                container.innerHTML += `
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <strong class="d-block text-dark"><span class="food-badge ${indicatorClass}"></span>${target.name}</strong>
+                            <small class="text-muted">₹${target.price} each</small>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button class="qty-btn" onclick="adjustQty('${id}', -1)">-</button>
+                            <span class="fw-bold">${target.qty}</span>
+                            <button class="qty-btn" onclick="adjustQty('${id}', 1)">+</button>
+                            <span class="fw-bold text-dark ms-2" style="width: 50px; text-align:right;">₹${aggregatePrice}</span>
+                        </div>
+                    </div>
+                `;
+
+                const btnBox = document.getElementById(`btn-container-${id}`);
+                if (btnBox) {
+                    btnBox.innerHTML = `
+                        <div class="d-flex align-items-center gap-1 mt-1 justify-content-end">
+                            <button class="qty-btn" onclick="adjustQty('${id}', -1)">-</button>
+                            <span class="fw-bold px-1 small">${target.qty}</span>
+                            <button class="qty-btn" onclick="adjustQty('${id}', 1)">+</button>
+                        </div>
+                    `;
+                }
+            });
+
+            activeMenuIds.forEach(itemId => {
+                if (!cartState[itemId]) {
+                    const el = document.getElementById(`btn-container-${itemId}`);
+                    if (el) {
+                        const badgeEl = document.getElementById(`badge-${itemId}`);
+                        const typeClass = (badgeEl && badgeEl.classList.contains('dot-nonveg')) ? 'non-veg' : 'veg';
+                        
+                        el.innerHTML = `
+                            <button class="btn btn-dq-add btn-sm mt-1" onclick="addItemToEngine('${itemId}', '${typeClass}')">+ Add</button>
+                        `;
+                    }
+                }
+            });
+
+            if (countTotal === 0) {
+                container.innerHTML = `<div class="text-center text-muted py-5 small">Your cart is empty. Add items from the menu card to generate your live statement!</div>`;
+                placeOrderBtn.disabled = true;
+            } else {
+                placeOrderBtn.disabled = false;
+            }
+
+            let cgst = Math.round(subtotal * 0.025);
+            let sgst = Math.round(subtotal * 0.025);
+            let finalTotalBill = subtotal + cgst + sgst;
+
+            document.getElementById("headerCartCountBadge").innerText = `🛒 ${countTotal}`;
+            document.getElementById("subtotalVal").innerText = subtotal;
+            document.getElementById("cgstVal").innerText = cgst;
+            document.getElementById("sgstVal").innerText = sgst;
+            document.getElementById("totalBillVal").innerText = finalTotalBill;
+        }
+
+        function dispatchCartToBackend() {
+            let summaryLines = [];
+            Object.keys(cartState).forEach(id => {
+                summaryLines.push(`${cartState[id].qty} x ${cartState[id].name}`);
+            });
+            
+            let orderDetailsHtml = summaryLines.map(line => `<p class="my-1 opacity-75 small">${line}</p>`).join("");
+            const kitchenContainer = document.getElementById("kitchenOrdersContainer");
+            
+            let now = new Date();
+            let timestamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            let newKitchenTicket = `
+                <div class="border-bottom border-secondary border-opacity-25 py-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="fw-bold fs-5">Table 4</span>
+                            <span class="badge badge-status status-New ms-2">New</span>
+                            <div class="mt-1">${orderDetailsHtml}</div>
+                        </div>
+                        <small class="opacity-50 small text-end d-block">${timestamp}</small>
+                    </div>
+                    <div class="mt-2">
+                        <button class="btn-kitchen-action" onclick="advanceKitchenStatus(this)">Start cooking</button>
+                    </div>
+                </div>
+            `;
+
+            kitchenContainer.insertAdjacentHTML('afterbegin', newKitchenTicket);
+
+            // Update progress timeline tracking nodes to 'Placed' & 'Cooking' statuses visually
+            document.getElementById("node-placed").innerText = "✓";
+            document.getElementById("node-placed").classList.add("active");
+            document.getElementById("node-cooking").classList.add("active");
+            document.getElementById("line-1").style.backgroundColor = "#D84315";
+
+            alert("Success! Order dispatched to Kitchen Monitor column successfully.");
+
+            cartState = {};
+            synchronizeCartUI();
+        }
+
+        function advanceKitchenStatus(buttonElement) {
+            const statusBadge = buttonElement.parentElement.parentElement.querySelector(".badge-status");
+            
+            if (statusBadge.innerText === "New") {
+                statusBadge.innerText = "Cooking";
+                statusBadge.className = "badge badge-status status-Cooking ms-2";
+                buttonElement.innerText = "Mark Served";
+                buttonElement.style.backgroundColor = "#2E7D32"; 
+            } else if (statusBadge.innerText === "Cooking") {
+                statusBadge.innerText = "Served";
+                statusBadge.className = "badge badge-status status-Served ms-2";
+                
+                // Complete timeline node to 'Served' status visually
+                document.getElementById("node-served").innerText = "✓";
+                document.getElementById("node-served").classList.add("active");
+                document.getElementById("line-2").style.backgroundColor = "#D84315";
+                
+                buttonElement.remove();
+            }
+        }
+    </script>
+</body>
+</html>
